@@ -1,0 +1,13 @@
+# Entorno virtual
+venv/
+
+# Credenciales Google
+credentials.json
+token.pickle
+
+# Logs
+logs/*.log
+
+# Python
+__pycache__/
+*.pyc
