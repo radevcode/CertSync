@@ -24,7 +24,7 @@ def auth_drive():
     
     if not creds or not creds.valid:
         flow = InstalledAppFlow.from_client_secrets_file(
-            "credencials.json", SCOPES
+            "credentials.json", SCOPES
         )
         creds = flow.run_local_server(port=0)
 
@@ -35,6 +35,7 @@ def auth_drive():
 
 def upload_file(service, filename):
     from googleapiclient.http import MediaFileUpload
+
     file_metadata = {
         'name':filename,
         'parents':[FOLDER_ID]
@@ -51,8 +52,30 @@ def upload_file(service, filename):
         fields="id"
     ).execute()
 
+def get_existing_files(service):
+    existing = set()
+    page_token = None
+
+    while True:
+        response = service.files().list(
+            q=f"'{FOLDER_ID}' in parents and trashed=false",
+            spaces='drive',
+            fields='nextPageToken, files(name)',
+            pageToken=page_token
+        ).execute()
+
+        for file in response.get('files', []):
+            existing.add(file['name'])
+
+        page_token = response.get('nextPageToken')
+        if not page_token:
+            break
+    return existing
+
 def main():
     service = auth_drive()
+    existing_files = get_existing_files(service)
+    log(f"Archivos existentes en Drive: {len(existing_files)}")
 
     files = os.listdir(SOURCE_DIR)
     if not files:
@@ -60,6 +83,10 @@ def main():
         return
     
     for f in files:
+        if f in existing_files:
+            log(f"Duplicado detectado, se omite: {f}")
+            continue
+
         try:
             upload_file(service, f)
             log(f"Archivo subido: {f}")

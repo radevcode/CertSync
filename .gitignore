@@ -1,5 +1,5 @@
 # Entorno virtual
-venv/
+.venv/
 
 # Credenciales Google
 credentials.json
@@ -11,3 +11,6 @@ logs/*.log
 # Python
 __pycache__/
 *.pyc
+
+# Personales
+data/*.*
